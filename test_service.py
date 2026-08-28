@@ -1,10 +1,10 @@
 import pytest
 from service import count_unique_recipes, count_per_recipe, busiest_postcode, match_by_name
 
-# ---------------------------------------------------------------------------
+
 # Small hand-crafted dataset used across all tests.
 # We control this data so we know exactly what every function should return.
-# ---------------------------------------------------------------------------
+
 SAMPLE_DATA = [
     {"postcode": "10001", "recipe": "Chicken Tacos", "delivery": "Monday 1AM - 7PM"},
     {"postcode": "10001", "recipe": "Chicken Tacos", "delivery": "Tuesday 1AM - 7PM"},
@@ -15,9 +15,9 @@ SAMPLE_DATA = [
 ]
 
 
-# ---------------------------------------------------------------------------
+
 # Test 1: count_unique_recipes
-# ---------------------------------------------------------------------------
+
 def test_count_unique_recipes():
     # 4 distinct recipe names: Chicken Tacos, Veggie Burger, Potato Soup, Mushroom Risotto
     assert count_unique_recipes(SAMPLE_DATA) == 4
@@ -28,9 +28,9 @@ def test_count_unique_recipes_empty():
     assert count_unique_recipes([]) == 0
 
 
-# ---------------------------------------------------------------------------
+
 # Test 2: count_per_recipe
-# ---------------------------------------------------------------------------
+
 def test_count_per_recipe_counts_correctly():
     result = count_per_recipe(SAMPLE_DATA)
 
@@ -51,9 +51,9 @@ def test_count_per_recipe_is_alphabetical():
     assert names == sorted(names)
 
 
-# ---------------------------------------------------------------------------
+
 # Test 3: busiest_postcode
-# ---------------------------------------------------------------------------
+
 def test_busiest_postcode():
     result = busiest_postcode(SAMPLE_DATA)
 
@@ -62,9 +62,9 @@ def test_busiest_postcode():
     assert result["delivery_count"] == 4
 
 
-# ---------------------------------------------------------------------------
+
 # Test 4: match_by_name
-# ---------------------------------------------------------------------------
+
 def test_match_by_name_finds_keywords():
     result = match_by_name(SAMPLE_DATA, ["Potato", "Mushroom"])
 
