@@ -1,99 +1,115 @@
 # Small Stats API
 
-In the given assignment we suggest you to process an automatically generated JSON file with some data and calculated some stats. Please ensure that you read, understand and follow instructions.
+A REST API that reads a JSON fixture of food delivery records and exposes statistical endpoints.
 
-## Instructions
+Built with **Python + FastAPI**.
 
-1. Folk the repository.
-2. Clone.
-3. Create a new branch called `<name>_ftb_dev` eg allan_musembya_ftb_dev.
-4. Create a pull request from your `ftb_dev` branch to the master branch.
-5. Reply to the thread when  you're done so we should start reviewing your code
+---
 
-## Given
+## Requirements
 
-Json data found in this repo.
+- Docker (recommended) **or** Python 3.11+
 
-## Functional Requirements
+---
 
-1. Count the number of unique recipe names.
-2. Count the number of occurences for each unique recipe name (alphabetically ordered by recipe name).
-3. Find the postcode with most delivered recipes.
-4. List the recipe names (alphabetically ordered) that contain in their name one of the following words:
-   - Potato
-   - Veggie
-   - Mushroom
+## Run with Docker (Recommended)
 
-## Non-functional Requirements
-
-1. The application is packaged with [Docker] (important)
-2. Setup scripts are provided. (Important)
-3. The submission is provided web `API`. Functional requirements are presented querable endpoints. (Important)
-4. It should be possible to (implementation is up to you):  
-   a. provide a custom fixtures file as input  
-   b. provide custom recipe names to search by (functional reqs. 4)
-
-## Expected output
-
-Generate a JSON file of the following format:
-
-1.
-
-```json5
-{
-  unique_recipe_count: 15,
-}
+```bash
+docker compose up --build
 ```
 
-2.
+API will be available at `http://localhost:8000`  
+Interactive docs at `http://localhost:8000/docs`
 
-```json5
-{
-  count_per_recipe: [
-    {
-      recipe: "Mediterranean Baked Veggies",
-      count: 1,
-    },
-    {
-      recipe: "Speedy Steak Fajitas",
-      count: 1,
-    },
-    {
-      recipe: "Tex-Mex Tilapia",
-      count: 3,
-    },
-  ],
-}
+---
+
+## Run Locally (Without Docker)
+
+```bash
+pip install -r requirements.txt
+uvicorn main:app --reload
 ```
 
-3.
+---
 
-```json5
-    "busiest_postcode": {
-        "postcode": "10120",
-        "delivery_count": 1000
-    }
+## Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Server status and loaded record count |
+| GET | `/recipes/unique-count` | Number of unique recipe names |
+| GET | `/recipes/count-per-recipe` | Delivery count per recipe, alphabetically ordered |
+| GET | `/postcodes/busiest` | Postcode with the most deliveries |
+| GET | `/recipes/match` | Recipes containing search keywords |
+
+---
+
+## Configuration
+
+### Custom data file
+Set the `DATA_FILE` environment variable to point at any JSON fixture:
+
+```bash
+# Locally
+DATA_FILE=/path/to/custom.json uvicorn main:app
+
+# Docker — edit docker-compose.yml
+DATA_FILE=/app/custom.json
 ```
 
-4.
+Also update the volume mount in `docker-compose.yml` to point at your file.
 
-```json5
-    "match_by_name": [
-        "Mediterranean Baked Veggies", "Speedy Steak Fajitas", "Tex-Mex Tilapia"
-    ]
-}
+### Custom search keywords
+The `/recipes/match` endpoint defaults to `Potato,Veggie,Mushroom`.
+
+**Override for the whole server** via env var:
+```bash
+SEARCH_KEYWORDS=Chicken,Pasta uvicorn main:app
 ```
 
-## Review Criteria
+**Override per request** via query parameter — no restart needed:
+```
+GET /recipes/match?keywords=Chicken,Pasta
+```
 
-We expect that the assignment will not take more than 2-3 hours of work. In our judgement we rely on common sense and do not expect production ready code. We are rather interested in your problem solving skills and command of the programming language that you chose.
+---
 
-It worth mentioning that we will be testing your submission against different input data sets.
+## Running Tests
 
-**General criteria from most important to less important**:
+```bash
+pytest test_service.py -v
+```
 
-1. Functional and non-functional requirements are met.
-2. Prefer application efficiency over code organization complexity.
-3. Code is readable and comprehensible. Setup instructions and run instructions are provided.
-4. Tests showcased are a plus (_no need to cover everything_).
-5. Supporting notes on taken decisions and further clarifications are welcome.
+---
+
+## Project Structure
+
+```
+├── main.py          # FastAPI app and route definitions
+├── service.py       # Business logic — all stats functions
+├── models.py        # Pydantic response models
+├── test_service.py  # pytest tests for service functions
+├── conftest.py      # pytest path configuration
+├── data.json        # Sample data fixture
+├── Dockerfile       # Container build instructions
+└── docker-compose.yml  # One-command run configuration
+```
+
+---
+
+## Decisions and Tradeoffs
+
+**Why FastAPI?**  
+Automatic request validation via Pydantic, interactive docs at `/docs` out of the box, and fast to write. Well suited for a data-serving API.
+
+**Why load data once at startup?**  
+Reading and parsing the JSON file on every request would be unnecessary disk I/O. Loading once into memory at startup means all requests are served from a fast in-memory list.
+
+**Why separate `service.py` from `main.py`?**  
+`service.py` contains pure Python functions with no HTTP knowledge. This means they can be tested directly with pytest without starting a server — faster, simpler tests.
+
+**Why env var for the data file?**  
+A file upload endpoint would require managing state and error recovery. An env var + container restart is simpler, secure, and standard practice for configurable services.
+
+**Why env var + query param for keywords?**  
+The env var satisfies the non-functional requirement for configurability. The query param makes it testable directly from `/docs` without restarting the server — better experience for the reviewer.
