@@ -1,0 +1,12 @@
+# Keep shell scripts LF even when checked out on Windows: a CRLF line ending in a
+# .sh file breaks it under Git Bash, WSL and inside the Docker build.
+* text=auto eol=lf
+*.sh text eol=lf
+mvnw text eol=lf
+
+# PowerShell and Windows batch files want CRLF.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.jar binary

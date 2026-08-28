@@ -1,0 +1,11 @@
+services:
+  stats-api:
+    build: .
+    ports:
+      - "8585:8585"
+    environment:
+      FIXTURE_PATH: ${FIXTURE_PATH:-classpath:data.json}
+      SEARCH_WORDS: ${SEARCH_WORDS:-Potato,Veggie,Mushroom}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-1GB}
+    volumes:
+      - ./fixtures:/app/fixtures:ro
