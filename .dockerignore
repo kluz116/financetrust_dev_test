@@ -1,0 +1,6 @@
+npm_debug.log
+data/postgres
+data/redis
+node_modules
+dist
+.git
