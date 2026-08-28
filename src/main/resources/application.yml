@@ -1,0 +1,19 @@
+server:
+  port: ${PORT:8585}
+
+spring:
+  application:
+    name: small-stats-api
+  servlet:
+    multipart:
+      max-file-size: ${MAX_FILE_SIZE:1GB}
+      max-request-size: ${MAX_FILE_SIZE:1GB}
+
+stats:
+  fixture: ${FIXTURE_PATH:classpath:data.json}
+  search-words: ${SEARCH_WORDS:Potato,Veggie,Mushroom}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
