@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Path to the data file inside the container
+      - DATA_FILE=/app/data.json
+      # Default keywords for the /recipes/match endpoint
+      - SEARCH_KEYWORDS=Potato,Veggie,Mushroom
+    volumes:
+      # Mounts data.json from your local machine into the container.
+      # To use a custom file: change ./data.json to your file path
+      # and update DATA_FILE above to match.
+      - ./data.json:/app/data.json
