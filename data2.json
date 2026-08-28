@@ -1,0 +1,12 @@
+[
+  {
+    "postcode": "99999",
+    "recipe": "Test Recipe",
+    "delivery": "Monday 8AM - 5PM"
+  },
+  {
+    "postcode": "99999",
+    "recipe": "Another Test Recipe",
+    "delivery": "Tuesday 8AM - 5PM"
+  }
+]
